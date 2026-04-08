@@ -34,10 +34,50 @@ serverless-api-project/
 
 ## 🚀 Deployment Steps
 
-### Build the project
+#!/bin/bash
+# ==============================
+# Serverless AWS Lambda Deployment Script
+# ==============================
 
+# 1️⃣ Prerequisites check
+echo "Checking prerequisites..."
+command -v aws >/dev/null 2>&1 || { echo >&2 "AWS CLI not installed. Exiting."; exit 1; }
+command -v serverless >/dev/null 2>&1 || { echo >&2 "Serverless Framework not installed. Exiting."; exit 1; }
+command -v python3 >/dev/null 2>&1 || { echo >&2 "Python3 not installed. Exiting."; exit 1; }
 
-### Deploy
+echo "Prerequisites OK."
+
+# 2️⃣ Configure AWS profile (if needed)
+# aws configure
+
+# 3️⃣ Install Python dependencies
+if [ -f "requirements.txt" ]; then
+    echo "Installing Python dependencies..."
+    pip install -r requirements.txt -t .
+fi
+
+# 4️⃣ Build / Package
+echo "Building the project..."
+serverless package
+
+# 5️⃣ Deploy to AWS
+echo "Deploying to AWS..."
+serverless deploy
+
+# 6️⃣ Get deployed API endpoint
+API_ENDPOINT=$(serverless info | grep ServiceEndpoint | awk '{print $2}')
+echo "✅ Deployment complete!"
+echo "API Gateway URL: $API_ENDPOINT"
+
+# 7️⃣ Optional: test endpoint
+read -p "Do you want to test the endpoint now? (y/n): " TEST
+if [ "$TEST" == "y" ] || [ "$TEST" == "Y" ]; then
+    echo "Testing endpoint..."
+    curl $API_ENDPOINT
+fi
+
+# 8️⃣ Cleanup reminder
+echo "To remove deployed resources later: serverless remove"
 
 
 Follow prompts and deploy.
